@@ -7468,6 +7468,24 @@ if __name__ == "__main__":
         except Exception:
             pass
 
+    # No Windows, duas copias podem escutar a mesma porta sem erro (waitress usa SO_REUSEADDR) e o
+    # trafego (inclusive o do tunel, que entra por 127.0.0.1) cai numa copia velha ou travada.
+    # Um bind comum falha se ja houver alguem na porta: nesse caso nao sobe uma segunda copia.
+    import socket as _socket
+
+    _probe = _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM)
+    try:
+        _probe.bind(("0.0.0.0", port))
+    except OSError:
+        print("=" * 70, flush=True)
+        print(f" ERRO: a porta {port} ja esta em uso por outra copia do servidor.", flush=True)
+        print(" Nao foi iniciada uma segunda copia. Rode o reiniciar.bat para encerrar", flush=True)
+        print(" as copias antigas, limpar o cache e subir uma unica copia.", flush=True)
+        print("=" * 70, flush=True)
+        sys.exit(1)
+    finally:
+        _probe.close()
+
     print("=" * 70, flush=True)
     print(f" Servidor de enriquecimento ATIVO em http://localhost:{port}", flush=True)
     print(f" Concorrencia: {get_enrichment_concurrency()} | Logs abaixo em tempo real", flush=True)

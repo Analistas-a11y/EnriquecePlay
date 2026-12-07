@@ -2172,6 +2172,8 @@ async function executeBatchUpload(files, fileQueues, requesterName, observacoes)
   const currentMode = state.currentAction || 'enrich_only';
   const chosenQueryFields = Array.from(state.selectedQueryFields || []);
   const chosenSelectedFields = normalizeSelectedFields(state.selectedFields);
+  // Respeita a caixa "Desduplicar registros": desmarcada = devolve todas as linhas, sem remover repetidos.
+  const deduplicate = document.getElementById('chkDeduplicateRows')?.checked ?? true;
 
   const btnMerge = document.getElementById('btnMergeUpload');
   const btnIndiv = document.getElementById('btnIndividualUpload');
@@ -2230,7 +2232,8 @@ async function executeBatchUpload(files, fileQueues, requesterName, observacoes)
             record_id: recordPayload.id,
             query_fields: queryFields,
             mode: currentMode,
-            requester_name: requesterName
+            requester_name: requesterName,
+            deduplicate: deduplicate
           })
         });
 
